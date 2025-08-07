@@ -6,8 +6,9 @@ import { useAuthStore } from "../Stores/AuthStore";
 function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
   const setUser = useAuthStore((state) => state.setUser);
- 
+  const fetchUser = useAuthStore((state) => state.fetchUser);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -17,20 +18,27 @@ function LoginPage() {
       const res = await fetch("http://localhost:8080/auth/login", {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Type": "application/json",
         },
-        body: new URLSearchParams({ username, password }),
-        // credentials: "include",
+        body: JSON.stringify({
+          username,
+          password,
+        }),
       });
 
-      if (res.status === 200) {
-        // await fetchUser(); 
-        navigate("/"); 
-      } else {
-        alert("Login failed");
+      if (!res.ok) {
+        alert("Invalid username or password");
+        return;
       }
-    } catch (err) {
-      alert("Error logging in");
+
+      const data = await res.json();
+
+      localStorage.setItem("token", data.token); // ✅ store JWT token
+      await fetchUser(); // ✅ fetch user with token
+      navigate("/");
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Server error while logging in");
     }
   };
 
@@ -43,14 +51,14 @@ function LoginPage() {
           className="w-full border p-2 mb-4"
           placeholder="Username"
           value={username}
-          onChange={(event) => setUsername(event?.target.value)}
+          onChange={(e) => setUsername(e.target.value)}
         />
         <input
           type="password"
           className="w-full border p-2 mb-4"
           placeholder="Password"
           value={password}
-          onChange={(event) => setPassword(event?.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
         />
         <button
           type="submit"

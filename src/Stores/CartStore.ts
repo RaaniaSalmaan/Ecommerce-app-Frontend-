@@ -10,10 +10,6 @@ type Product = {
   category: Category;
   quantity: number;
   totalPrice: number;
-  shop: {
-    name: string;
-    shopid: number;
-  };
 };
 
 type CartItem = Product & { quantity: number };

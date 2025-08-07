@@ -1,6 +1,7 @@
 import { useCartStore } from '../Stores/CartStore';
 import { useProductStore } from '../Stores/ProductStore';
 import { Button } from "@/components/ui/button"
+import ProductItem from './ProductItems';
 type Category = {
   name: string;
 };
@@ -12,16 +13,11 @@ type Product = {
   category: Category;
   quantity: number;
   totalPrice: number;
-  shop: {
-    name: string;
-    shopid: number;
-  };
 };
-type CartItem = Product & { quantity: number };
 
 function ProductPage() {
   const products = useProductStore((state) => state.products);
-  
+
   return (
     <div className="p-4">
       <h2>Products</h2>
@@ -37,19 +33,6 @@ function ProductPage() {
   );
 }
 
-function ProductItem({ product }: { product: Product }) {
-  const addToCart = useCartStore(state => state.addToCart);
 
-  return (
-    <div className="border p-4 flex flex-col justify-between ">
-
-      <h2 className="text-lg font-semibold">{product.name}</h2>
-      <p className="text-lightgray">Rs. {product.price}</p>
-      <Button onClick={() => addToCart(product)}>
-        Add to Cart
-      </Button>
-    </div>
-  );
-}
 export default ProductPage;
 

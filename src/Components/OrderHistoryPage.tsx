@@ -1,74 +1,76 @@
-// src/Components/OrderHistory.tsx
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
+import { useAuthStore } from "../Stores/AuthStore";
 
 type Order = {
-  id: number;
+  products: string[];
   totalPrice: number;
-  createdAt: string;
-  items: {
-    name: string;
-    quantity: number;
-    price: number;
-  }[];
 };
 
-export default function OrderHistory() {
+const OrderHistoryPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>("");
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token); // 👈 get token from store
 
   useEffect(() => {
     const fetchOrders = async () => {
+      if (!user || !token) return; // 👈 only fetch if token exists
+
       try {
         const res = await fetch("http://localhost:8080/orders/my", {
+          method: "GET",
           headers: {
-            Authorization: localStorage.getItem("authHeader") || "",
+            Authorization: `Bearer ${token}`, // 👈 add JWT token here
+            "Content-Type": "application/json",
           },
         });
 
-        if (res.status === 401 || res.status === 403) {
-          window.location.href = "/auth"; // Redirect to login if unauthorized
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
         }
 
         const data = await res.json();
-        setOrders(data);
-      } catch (err) {
-        setError("Failed to fetch orders.");
-      } finally {
-        setLoading(false);
+        console.log("Fetched Orders:", data);
+
+        const filtered = data.filter((order: Order) => order.products.length > 0);
+        setOrders(filtered);
+      } catch (error) {
+        console.error("Error fetching orders:", error);
       }
     };
 
     fetchOrders();
-  }, []);
-
-  if (loading) return <p>Loading orders...</p>;
-  if (error) return <p>{error}</p>;
+  }, [user, token]); // 👈 include token in dependencies
 
   return (
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Order History</h2>
+    <div>
+      <h1>Your Order History</h1>
+
       {orders.length === 0 ? (
-        <p>No orders yet.</p>
+        <p>No orders found.</p>
       ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
-            <div key={order.id} className="border rounded p-4 shadow">
-              <p><strong>Order ID:</strong> {order.id}</p>
-              <p><strong>Date:</strong> {new Date(order.createdAt).toLocaleString()}</p>
-              <p><strong>Total:</strong> ${order.totalPrice.toFixed(2)}</p>
-              <ul className="ml-4 mt-2 list-disc">
-                {order.items.map((item, i) => (
-                  <li key={i}>
-                    {item.name} x {item.quantity} (${item.price})
-                  </li>
+        <div>
+          {orders.map((order, index) => (
+            <div
+              key={index}
+              style={{
+                border: "1px solid black",
+                marginBottom: "10px",
+                padding: "10px",
+              }}
+            >
+              <h3>Order #{index + 1}</h3>
+              <ul>
+                {order.products.map((product, i) => (
+                  <li key={i}>{product}</li>
                 ))}
               </ul>
+              <strong>Total Price: {order.totalPrice}</strong>
             </div>
           ))}
         </div>
       )}
     </div>
   );
-}
+};
+
+export default OrderHistoryPage;

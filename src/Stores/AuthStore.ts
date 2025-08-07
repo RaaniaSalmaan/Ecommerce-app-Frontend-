@@ -1,41 +1,73 @@
 import { create } from "zustand";
 
-interface User {
+type User = {
   id: number;
   username: string;
   role: string;
   loginTime: string;
   expirationTime: string;
-}
+};
 
-interface AuthState {
+type AuthState = {
   user: User | null;
+  token: string | null;
   setUser: (user: User) => void;
+  setToken: (token: string | null) => void;
   clearUser: () => void;
   fetchUser: () => Promise<void>;
-}
+  logout: () => void;
+};
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
+  token: null,
 
   setUser: (user) => set({ user }),
 
-  clearUser: () => set({ user: null }),
+  setToken: (token) => {
+    if (token) {
+      localStorage.setItem("token", token);
+    } else {
+      localStorage.removeItem("token");
+    }
+    set({ token });
+  },
+
+  clearUser: () => {
+    localStorage.removeItem("token");
+    set({ user: null, token: null });
+  },
+
+  logout: () => {
+    localStorage.removeItem("token");
+    set({ user: null, token: null });
+  },
 
   fetchUser: async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      set({ user: null, token: null });
+      return;
+    }
+
     try {
       const res = await fetch("http://localhost:8080/users/me", {
-        credentials: "include",
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
 
       if (res.ok) {
         const data = await res.json();
-        set({ user: data }); // set full user object
+        set({ user: data, token });
       } else {
-        set({ user: null });
+        set({ user: null, token: null });
       }
     } catch (err) {
-      set({ user: null });
+      console.error("Error fetching user:", err);
+      set({ user: null, token: null });
     }
   },
 }));
