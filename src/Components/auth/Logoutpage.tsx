@@ -1,5 +1,6 @@
-import { useAuthStore } from "../Stores/AuthStore";
+import { useAuthStore } from "@/Stores/AuthStore";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner"
 
 export default function LogoutButton() {
   const clearUser = useAuthStore((state) => state.clearUser);
@@ -13,15 +14,15 @@ export default function LogoutButton() {
       });
 
       if (res.ok) {
-        clearUser(); 
-        alert("You have been logged out!");
-        navigate("/"); 
+        clearUser();
+        toast("You have been logged out!");
+        navigate("/");
       } else {
-        alert("Logout failed.");
+        toast("Logout failed.");
       }
     } catch (error) {
       console.error("Logout error:", error);
-      alert("An error occurred.");
+      toast("An error occurred.");
     }
   };
 

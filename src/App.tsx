@@ -1,39 +1,21 @@
 import { useEffect } from 'react'
 import './App.css'
-import CartPage from './Components/CartPage';
-import LogoutPage from './Components/Logoutpage';
-import ProductPage from './Components/ProductPage';
-import AuthPage from './Components/AuthPage';
-import OrderHistoryPage from './Components/OrderHistoryPage';
+import CartPage from '@/Components/customer/CartPage';
+import LogoutPage from './Components/auth/Logoutpage';
+import ProductPage from './Components/products/ProductPage';
+import AuthPage from './Components/auth/AuthPage';
+import OrderHistoryPage from './Components/customer/OrderHistoryPage';
 import { useProductStore } from './Stores/ProductStore';
 import Navbar from './Components/Navbar'
-import AdminDashboard from './Components/AdminDashboard';
+import AdminDashboard from './Components/admin/AdminDashboard';
 import ProtectedAdminRoute from './privateRoutes/ProtectedAdminRoute';
 import ProtectedSellerRoute from './privateRoutes/ProtectedSellerRoute';
 import { Routes, Route } from "react-router-dom"
-import SellerDashboard from './Components/SellerDashboard';
-import CheckoutPage from './Components/CheckoutPage';
+import SellerDashboard from './Components/seller/SellerDashboard';
+import CheckoutPage from './Components/customer/CheckoutPage';
 import ProtectedCustomerRoute from './privateRoutes/ProtectedCustomerRoute';
 
 //------------------------------------------------------------------------------------------------------------------------------------------------
-type Category = {
-  name: string;
-};
-
-type Product = {
-  id: number;
-  name: string;
-  price: number;
-  category: Category;
-  quantity: number;
-  totalPrice: number;
-  shop: {
-    name: string;
-    shopid: number;
-  };
-};
-
-type CartItem = Product & { quantity: number };
 
 function App() {
   const fetchProducts = useProductStore((state) => state.fetchProducts);
@@ -49,7 +31,7 @@ function App() {
         <Routes>
           <Route path="/" element={
             <div>
-              <h1 className="text-2xl font-bold mb-4">Welcome</h1>
+              <h1 className="text-2xl font-bold mb-4 text-pink-950">Welcome</h1>
               <ProductPage />
             </div>
           } />

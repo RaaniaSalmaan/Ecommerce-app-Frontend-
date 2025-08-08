@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuthStore } from "../Stores/AuthStore";
+import { useAuthStore } from "@/Stores/AuthStore";
 
 type Order = {
   products: string[];
@@ -9,17 +9,17 @@ type Order = {
 const OrderHistoryPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const user = useAuthStore((state) => state.user);
-  const token = useAuthStore((state) => state.token); // 👈 get token from store
+  const token = useAuthStore((state) => state.token); 
 
   useEffect(() => {
     const fetchOrders = async () => {
-      if (!user || !token) return; // 👈 only fetch if token exists
+      if (!user || !token) return; 
 
       try {
         const res = await fetch("http://localhost:8080/orders/my", {
           method: "GET",
           headers: {
-            Authorization: `Bearer ${token}`, // 👈 add JWT token here
+            Authorization: `Bearer ${token}`, 
             "Content-Type": "application/json",
           },
         });
@@ -39,8 +39,7 @@ const OrderHistoryPage = () => {
     };
 
     fetchOrders();
-  }, [user, token]); // 👈 include token in dependencies
-
+  }, [user, token]); 
   return (
     <div>
       <h1>Your Order History</h1>

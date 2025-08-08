@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom"
 import { ShoppingCart } from 'lucide-react';
-import { useCartStore } from '../Stores/CartStore';
+import { useCartStore } from '@/Stores/CartStore';
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@/Components/ui/popover"
 
 function CartPopover() {
     const cartItems = useCartStore(state => state.cartItems);
@@ -14,8 +14,8 @@ function CartPopover() {
     const extraCount = cartItems.length - 4;
     return (
         <Popover>
-            <PopoverTrigger className='pop'> <ShoppingCart /></PopoverTrigger>
-            <PopoverContent className='popover-content'>
+            <PopoverTrigger> <ShoppingCart /></PopoverTrigger>
+            <PopoverContent className=' bg-fuchsia-50'>
                 {visibleItems.map((item, index) => {
                     return (
                         <div key={index} className="cart-item">

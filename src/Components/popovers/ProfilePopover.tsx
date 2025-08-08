@@ -1,13 +1,15 @@
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/Components/ui/button";
 import { User } from 'lucide-react';
-import { useAuthStore } from "../Stores/AuthStore";
+import { useAuthStore } from "@/Stores/AuthStore";
 import { useState } from "react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/Components/ui/popover";
+import { toast } from "sonner"
+
 
 type Order = {
   products: string[];
@@ -16,7 +18,7 @@ type Order = {
 function ProfilePopover() {
   const navigate = useNavigate();
   const clearUser = useAuthStore((state) => state.clearUser);
-   const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   const handleLogout = async () => {
     try {
@@ -27,33 +29,34 @@ function ProfilePopover() {
 
       if (res.ok) {
         clearUser();
-        setOrders([]); 
-        alert("User logged out");
+        setOrders([]);
+        toast("User logged out");
         navigate("/");
       } else {
-        alert("Logout failed.");
+        toast("Logout failed.");
       }
     } catch (err) {
       console.error("Logout error:", err);
-      alert("Something went wrong.");
+      toast("Something went wrong.");
     }
   };
 
   return (
     <Popover>
-      <PopoverTrigger className="pop">
+      <PopoverTrigger >
         <User />
       </PopoverTrigger>
-      <PopoverContent className="popover-content">
+      <PopoverContent className=" bg-fuchsia-50 space-y-2">
+        <Button onClick={() => navigate("/login")}>Login</Button>
+        <br />
         <Button onClick={() => navigate("/orders")}>My Orders</Button>
         <br />
-        <Button onClick={handleLogout}>Logout</Button>
+        <Button onClick={() => navigate("/AdminDashboard")}> Admin Dashboard</Button>
         <br />
-        <Button onClick={() => navigate("/login")}>Login</Button>
-        <br/>
-        <Button onClick={()=>navigate("/AdminDashboard")}> Admin Dashboard</Button>
-        <br/>
-        <Button onClick={()=>navigate("/SellerDashboard")}> Seller Dashboard</Button>
+        <Button onClick={() => navigate("/SellerDashboard")}> Seller Dashboard</Button>
+        <br />
+        <Button onClick={handleLogout}>Logout</Button>
+
       </PopoverContent>
     </Popover>
   );

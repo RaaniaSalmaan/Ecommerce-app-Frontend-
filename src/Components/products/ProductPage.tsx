@@ -1,19 +1,7 @@
-import { useCartStore } from '../Stores/CartStore';
-import { useProductStore } from '../Stores/ProductStore';
-import { Button } from "@/components/ui/button"
-import ProductItem from './ProductItems';
-type Category = {
-  name: string;
-};
 
-type Product = {
-  id: number;
-  name: string;
-  price: number;
-  category: Category;
-  quantity: number;
-  totalPrice: number;
-};
+import { useProductStore } from "@/Stores/ProductStore";
+import ProductItem from "@/Components/products/ProductItems";
+
 
 function ProductPage() {
   const products = useProductStore((state) => state.products);
