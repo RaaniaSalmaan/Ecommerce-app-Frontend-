@@ -1,50 +1,14 @@
-import { BrowserRouter as Router, Routes, Route, useNavigate, Link } from "react-router-dom"
-import { ShoppingCart } from 'lucide-react';
-import CartPage from '../Components/CartPage';
-import { useCartStore } from '../Stores/CartStore';
-import '../styles/navbar.css';
-import { User } from 'lucide-react';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover"
-
+import { Link } from "react-router-dom"
+import CartPopover from "./popovers/CartPopover";
+import ProfilePopover from "./popovers/ProfilePopover";
 function Navbar() {
-    const cartItems = useCartStore(state => state.cartItems);
-    const navigate = useNavigate();
-    const visibleItems = cartItems.slice(0, 4);
-    const extraCount = cartItems.length - 4;
     return (
-        <nav className='fixed bg-background flex justify-between'>
-            <Link to="/"> Shopping </Link>
-            <div >
-                <Popover>
-                    <PopoverTrigger className='pop'> <ShoppingCart /></PopoverTrigger>
-                    <PopoverContent className='popover-content'>
-                        {visibleItems.map((item, index) => {
-                            return (
-                                <div key={index} className="cart-item">
-                                    <span> {item.name} </span>
-                                    <span> x  {item.quantity}</span>
-                                </div>
-                            );
-                        })}
+        <nav className="fixed top-0 left-0 right-0 shadow-xl bg-pink-100 px-4 py-2 flex justify-between items-center">
 
-                        {extraCount > 0 && (
-                            <p className="more-items">+{extraCount} more...</p>
-                        )}
-
-                        <button onClick={() => navigate("/cart")} className="go-to-cart">
-                            Go to Cart
-                        </button>
-                    </PopoverContent>
-                </Popover>
-                <Popover>
-                    <PopoverTrigger className='pop'> <User /></PopoverTrigger>
-                    <PopoverContent className='popover-content'> <button onClick={() => navigate("/orders")} > orders</button> </PopoverContent>
-
-                </Popover>
+            <Link to="/" className="text-pink-950 font-semibold text-2xl italic">Grabzo </Link>
+            <div>
+                <CartPopover />
+                <ProfilePopover />
             </div>
         </nav>
     )
